@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# Place in /usr/local/bin with name kubectl-kubeplugin and make executable to use as a kubectl plugin
+
+# Usage: ./kubeplugin.sh <namespace> <resource_type>
+# Example: ./kubeplugin.sh default pod
+
+NAMESPACE="$1"
+RESOURCE_TYPE="$2"
+
+# Checking arguments
+if [ -z "$NAMESPACE" ] || [ -z "$RESOURCE_TYPE" ]; then
+  echo "Usage: $0 <namespace> <resource_type>"
+  echo "Example: $0 default pod"
+  exit 1
+fi
+
+# Collecting metrics kubectl top
+kubectl top -n "$NAMESPACE" "$RESOURCE_TYPE" | tail -n +2 | while read -r NAME CPU MEMORY _;
+do
+  echo "Resource=$RESOURCE_TYPE Namespace=$NAMESPACE Name=$NAME CPU=$CPU Memory=$MEMORY"
+done
